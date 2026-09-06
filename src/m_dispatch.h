@@ -57,7 +57,12 @@ typedef t_pd *(*t_fun42)(t_int i0, t_int i1, t_int i2, t_int i3, t_floatarg d0, 
 typedef t_pd *(*t_fun51)(t_int i0, t_int i1, t_int i2, t_int i3, t_int i4, t_floatarg d0);
 typedef t_pd *(*t_fun60)(t_int i0, t_int i1, t_int i2, t_int i3, t_int i4, t_int i5);
 
-static void mess_dispatch(t_pd *x, t_gotfn fn, int niarg, t_int *ai,
+#if defined(__clang__)
+#define PD_NO_SANITIZE_FUNCTION __attribute__((no_sanitize("function")))
+#else
+#define PD_NO_SANITIZE_FUNCTION
+#endif
+static PD_NO_SANITIZE_FUNCTION void mess_dispatch(t_pd *x, t_gotfn fn, int niarg, t_int *ai,
     int nfarg, t_floatarg *ad)
 {
     if (x == &pd_objectmaker)
@@ -133,3 +138,4 @@ static void mess_dispatch(t_pd *x, t_gotfn fn, int niarg, t_int *ai,
         }
     }
 }
+#undef PD_NO_SANITIZE_FUNCTION

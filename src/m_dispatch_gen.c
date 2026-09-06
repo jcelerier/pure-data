@@ -82,7 +82,12 @@ int main(int argc, char **argv)
     fprintf(o, "\n");
         /* mess_dispatch() function */
     fprintf(o,
-        "static void mess_dispatch(t_pd *x, t_gotfn fn, int niarg, t_int *ai,\n"
+        "#if defined(__clang__)\n"
+        "#define PD_NO_SANITIZE_FUNCTION __attribute__((no_sanitize(\"function\")))\n"
+        "#else\n"
+        "#define PD_NO_SANITIZE_FUNCTION\n"
+        "#endif\n"
+        "static PD_NO_SANITIZE_FUNCTION void mess_dispatch(t_pd *x, t_gotfn fn, int niarg, t_int *ai,\n"
         "    int nfarg, t_floatarg *ad)\n"
         "{\n"
         "    if (x == &pd_objectmaker)\n"
@@ -143,7 +148,8 @@ int main(int argc, char **argv)
         "        default : break;\n"
         "        }\n"
         "    }\n"
-        "}\n");
+        "}\n"
+        "#undef PD_NO_SANITIZE_FUNCTION\n");
 
     fclose(o);
 

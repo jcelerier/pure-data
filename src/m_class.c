@@ -956,6 +956,12 @@ void *pdfloat_new(t_pd *dummy, t_float f);
 void *pdsymbol_new(t_pd *dummy, t_symbol *s);
 void *list_new(t_pd *dummy, t_symbol *s, int argc, t_atom *argv);
 
+    /* Pd's message ABI intentionally type-erases callbacks through t_method.
+    FunctionSanitizer cannot distinguish that dispatcher from a bad indirect
+    call; suppress only that check here while retaining all other UBSan checks. */
+#if defined(__clang__)
+__attribute__((no_sanitize("function")))
+#endif
 void pd_typedmess(t_pd *x, t_symbol *s, int argc, t_atom *argv)
 {
     t_method *f;
@@ -1044,7 +1050,7 @@ void pd_typedmess(t_pd *x, t_symbol *s, int argc, t_atom *argv)
                 pd_this->pd_newest =
                     (*((t_newgimme)(m->me_fun)))(s, argc, argv);
             else if (((t_messgimmer)(m->me_fun)) == ((t_messgimmer)(canvas_new)))
-                (*((t_messgimmer)(m->me_fun)))(x, s, argc, argv);
+                canvas_new(x, s, argc, argv);
             else
                 (*((t_messgimme)(m->me_fun)))(x, s, argc, argv);
             return;
