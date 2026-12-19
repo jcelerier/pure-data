@@ -112,5 +112,10 @@ EXTERN void glob_exit(void *dummy, t_float status);
 EXTERN void glob_watchdog(void *dummy); /* glob_exit(0); */
 EXTERN void open_via_helppath(const char *name, const char *dir);
 
+/* m_memory.c: memory that Pd allocates and frees itself and never hands to
+an external, so it can stay on the host's allocator (see m_memory.c) */
+void *pd_private_getbytes(size_t nbytes);
+void pd_private_freebytes(void *x, size_t nbytes);
+
 #define __m_imp_h_
 #endif /* __m_imp_h_ */
